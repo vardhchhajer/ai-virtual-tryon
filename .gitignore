@@ -15,6 +15,9 @@ next-env.d.ts
 .env.development.local
 .env.test.local
 .env.production.local
+# Service account private keys
+*-key.json
+service-account-key.json
 
 # ─── App Data (runtime generated) ───
 usage-data.json
@@ -51,3 +54,4 @@ coverage/
 *.tgz
 *.tar.gz
 *.zip
+.vercel

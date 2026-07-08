@@ -65,7 +65,7 @@ function loadData(): PersistedData {
       return JSON.parse(raw) as PersistedData;
     }
   } catch {
-    // If file is corrupted, start fresh
+    // If file is corrupted or filesystem is read-only (e.g. Vercel), start fresh
   }
   return { records: [], idCounter: 0, firstGenerationAt: null };
 }
@@ -73,8 +73,8 @@ function loadData(): PersistedData {
 function saveData(data: PersistedData): void {
   try {
     fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf-8');
-  } catch (err) {
-    console.error('Failed to save usage data:', err);
+  } catch {
+    // Silently ignore on read-only filesystems (e.g. Vercel serverless)
   }
 }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
 import { trackGeneration } from '@/lib/usageTracker';
+import fs from 'fs';
 
 /**
  * POST /api/generate
@@ -29,12 +30,15 @@ async function fileToInlineData(file: File) {
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GOOGLE_API_KEY;
-    console.log('[API/generate] Request received. API key present:', !!apiKey, 'Key prefix:', apiKey?.substring(0, 8) + '...');
+    const hasServiceAccountFile = !!process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    const hasServiceAccountEnv = !!process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
+    const hasServiceAccount = hasServiceAccountFile || hasServiceAccountEnv;
+    console.log('[API/generate] Request received. API key present:', !!apiKey, 'Service account credentials present:', hasServiceAccount);
 
-    if (!apiKey) {
-      console.error('[API/generate] GOOGLE_API_KEY not found in environment variables');
+    if (!apiKey && !hasServiceAccount) {
+      console.error('[API/generate] Neither GOOGLE_API_KEY nor GOOGLE_APPLICATION_CREDENTIALS/GOOGLE_SERVICE_ACCOUNT_KEY found in environment variables');
       return NextResponse.json(
-        { error: 'GOOGLE_API_KEY not configured. Set it as an environment variable in Cloud Run.' },
+        { error: 'API authentication not configured. Set GOOGLE_API_KEY, GOOGLE_APPLICATION_CREDENTIALS, or GOOGLE_SERVICE_ACCOUNT_KEY' },
         { status: 500 }
       );
     }
@@ -85,12 +89,46 @@ export async function POST(request: Request) {
     ];
 
     // ─── Call Nano Banana Pro (Gemini 3 Pro Image Preview) ───
-    const ai = new GoogleGenAI({ apiKey });
+    let ai: GoogleGenAI;
+    if (apiKey) {
+      ai = new GoogleGenAI({ apiKey });
+    } else {
+      let project: string | undefined;
+      let credentials: Record<string, unknown> | undefined;
+
+      // Option 1: Base64-encoded service account JSON in env var (for Vercel/serverless)
+      if (process.env.GOOGLE_SERVICE_ACCOUNT_KEY) {
+        try {
+          const decoded = Buffer.from(process.env.GOOGLE_SERVICE_ACCOUNT_KEY, 'base64').toString('utf8');
+          const keyData = JSON.parse(decoded);
+          project = keyData.project_id;
+          credentials = keyData;
+        } catch (e) {
+          console.error('[API/generate] Failed to parse GOOGLE_SERVICE_ACCOUNT_KEY:', e);
+        }
+      }
+      // Option 2: File path to service account JSON (for local dev / Docker)
+      else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+        try {
+          const keyData = JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
+          project = keyData.project_id;
+        } catch (e) {
+          console.error('[API/generate] Failed to parse service account key file:', e);
+        }
+      }
+
+      ai = new GoogleGenAI({
+        vertexai: true,
+        project,
+        location: process.env.GOOGLE_CLOUD_LOCATION || 'global',
+        ...(credentials ? { googleAuthOptions: { credentials } } : {}),
+      });
+    }
 
     console.log('[API/generate] Calling Gemini model with', contents.length, 'content parts...');
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3-pro-image-preview',
+      model: 'gemini-3-pro-image',
       contents,
       config: {
         responseModalities: ['TEXT', 'IMAGE'],

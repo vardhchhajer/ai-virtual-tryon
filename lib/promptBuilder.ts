@@ -7,6 +7,8 @@ const BASE_PROMPTS: Record<string, string> = {
   // Single garment
   'top': `Use the uploaded model image as the fixed base image.
 Perform texture replacement ONLY on the kurti/top garment.
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original texture, pattern, and color of the top garment with the uploaded fabric design. Do NOT merge, blend, or mix the uploaded fabric with the original garment's design.
+
 Apply the provided fabric design strictly to the existing top garment pixels.
 
 Preserve exactly:
@@ -17,6 +19,8 @@ Preserve exactly:
 
   'bottom': `Use the uploaded model image as the fixed base image.
 Perform texture replacement ONLY on the salwar/bottom garment.
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original texture, pattern, and color of the bottom garment with the uploaded fabric design. Do NOT merge, blend, or mix the uploaded fabric with the original garment's design.
+
 Apply the provided fabric design strictly to the existing bottom garment pixels.
 
 Preserve exactly:
@@ -27,6 +31,8 @@ Preserve exactly:
 
   'chunni': `Use the uploaded model image as the fixed base image.
 Perform texture replacement ONLY on the chunni/dupatta.
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original texture, pattern, and color of the chunni with the uploaded fabric design. Do NOT merge, blend, or mix the uploaded fabric with the original garment's design.
+
 Apply the provided fabric design strictly to the existing chunni pixels.
 
 Preserve exactly:
@@ -43,6 +49,8 @@ Perform texture replacement on:
 – Kurti/top → TOP fabric
 – Bottom/salwar → BOTTOM fabric
 
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original textures, patterns, and colors of the garments with the uploaded fabric designs. Do NOT merge, blend, or mix the uploaded fabrics with the original garments' designs.
+
 Apply each fabric strictly to its corresponding existing garment pixels.
 
 Preserve exactly:
@@ -54,6 +62,8 @@ Preserve exactly:
 Perform texture replacement on:
 – Kurti/top → TOP fabric
 – Chunni/dupatta → CHUNNI fabric
+
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original textures, patterns, and colors of the garments with the uploaded fabric designs. Do NOT merge, blend, or mix the uploaded fabrics with the original garments' designs.
 
 Apply each fabric strictly to its corresponding existing garment pixels.
 
@@ -67,6 +77,8 @@ Preserve exactly:
 Perform texture replacement on:
 – Bottom/salwar → BOTTOM fabric
 – Chunni/dupatta → CHUNNI fabric
+
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original textures, patterns, and colors of the garments with the uploaded fabric designs. Do NOT merge, blend, or mix the uploaded fabrics with the original garments' designs.
 
 Apply each fabric strictly to its corresponding existing garment pixels.
 
@@ -83,6 +95,8 @@ Perform texture replacement on:
 – Bottom/salwar → BOTTOM fabric
 – Chunni/dupatta → CHUNNI fabric
 
+CRITICAL INSTRUCTION: You must COMPLETELY OVERWRITE the original textures, patterns, and colors of the garments with the uploaded fabric designs. Do NOT merge, blend, or mix the uploaded fabrics with the original garments' designs.
+
 Apply each fabric strictly to its corresponding existing garment pixels.
 
 Preserve exactly:
@@ -97,14 +111,15 @@ CRITICAL: Each fabric must only affect its designated garment area.`,
 
 const NEGATIVE_PROMPT = `Hard locks:
 – Do NOT change pose, model, background, inset, lighting, accessories
-– No fabric mixing or redesign
+– No fabric mixing, no blending with original design, no double patterns
 – No garment bleeding across boundaries
+– Do not keep ANY of the original garment's colors or patterns where the new fabric is applied
 
 Negative:
-No silhouette change, no stiffness, no pasted look, no redesign, no pasted texture, no fabric bleeding, no geometry modification, no shape alteration
+Do not keep original color, do not keep original pattern, no blending, no merging of original design, no silhouette change, no stiffness, no pasted look, no redesign, no pasted texture, no fabric bleeding, no geometry modification, no shape alteration
 
 Enforcement:
-If any garment geometry changes, regenerate and apply textures strictly to existing pixels only.`;
+The new fabric MUST completely overwrite the old fabric design. Do NOT let the original garment's pattern or color show through. If any garment geometry changes, regenerate and apply textures strictly to existing pixels only.`;
 
 // ─── Build garment combination key ───
 

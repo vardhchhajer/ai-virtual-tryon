@@ -6,7 +6,11 @@ interface OtpEntry {
     expiresAt: number;
 }
 
-const otpStore = new Map<string, OtpEntry>();
+const globalForOtpStore = global as typeof globalThis & {
+    otpStore?: Map<string, OtpEntry>;
+};
+
+const otpStore = globalForOtpStore.otpStore || (globalForOtpStore.otpStore = new Map<string, OtpEntry>());
 
 export function storeOtp(otp: string, ttlMs: number = 5 * 60 * 1000) {
     // Clean expired entries

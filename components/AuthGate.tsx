@@ -5,6 +5,9 @@ import { useState, useEffect, useCallback } from 'react';
 type AuthState = 'idle' | 'sending' | 'otp-sent' | 'verifying' | 'authenticated';
 
 export default function AuthGate({ children }: { children: React.ReactNode }) {
+    // TODO: Remove this line to re-enable OTP authentication
+    return <>{children}</>;
+
     const [authState, setAuthState] = useState<AuthState>('idle');
     const [otp, setOtp] = useState('');
     const [error, setError] = useState<string | null>(null);
